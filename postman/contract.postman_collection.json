@@ -1,0 +1,293 @@
+{
+  "info": {
+    "_postman_id": "9b1f6a52-3c0e-4a55-8f0e-0a6f3b7d1c17",
+    "name": "Contract checks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Log in",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set(\"token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Quote",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const schema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"city\",",
+              "    \"zone\",",
+              "    \"weightKg\",",
+              "    \"service\",",
+              "    \"price\",",
+              "    \"currency\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"city\": {",
+              "      \"type\": \"string\"",
+              "    },",
+              "    \"zone\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"weightKg\": {",
+              "      \"type\": \"number\"",
+              "    },",
+              "    \"service\": {",
+              "      \"enum\": [",
+              "        \"standard\",",
+              "        \"express\"",
+              "      ]",
+              "    },",
+              "    \"price\": {",
+              "      \"type\": \"number\"",
+              "    },",
+              "    \"currency\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test(\"Quote: the status is in the contract\", () => {",
+              "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+              "});",
+              "",
+              "pm.test(\"Quote: the body follows the contract\", () => {",
+              "  pm.response.to.have.jsonSchema(schema);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/quotes?city=Perth&weightKg=5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "quotes"
+          ],
+          "query": [
+            {
+              "key": "city",
+              "value": "Perth"
+            },
+            {
+              "key": "weightKg",
+              "value": "5"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Tracking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const schema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"trackingNumber\",",
+              "    \"status\",",
+              "    \"city\",",
+              "    \"lastUpdate\"",
+              "  ],",
+              "  \"additionalProperties\": false,",
+              "  \"properties\": {",
+              "    \"trackingNumber\": {",
+              "      \"type\": \"string\"",
+              "    },",
+              "    \"status\": {",
+              "      \"enum\": [",
+              "        \"created\",",
+              "        \"collected\",",
+              "        \"in_transit\",",
+              "        \"delivered\",",
+              "        \"cancelled\"",
+              "      ]",
+              "    },",
+              "    \"city\": {",
+              "      \"type\": \"string\"",
+              "    },",
+              "    \"lastUpdate\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test(\"Tracking: the status is in the contract\", () => {",
+              "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+              "});",
+              "",
+              "pm.test(\"Tracking: the body follows the contract\", () => {",
+              "  pm.response.to.have.jsonSchema(schema);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/track/PP1002AU",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "track",
+            "PP1002AU"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Error for a missing recipient",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const schema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"error\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"error\": {",
+              "      \"type\": \"object\",",
+              "      \"required\": [",
+              "        \"code\",",
+              "        \"message\"",
+              "      ],",
+              "      \"properties\": {",
+              "        \"code\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"message\": {",
+              "          \"type\": \"string\"",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test(\"Error: the status is in the contract\", () => {",
+              "  pm.expect(pm.response.code).to.be.oneOf([400, 401]);",
+              "});",
+              "",
+              "pm.test(\"Error: the body follows the contract\", () => {",
+              "  pm.response.to.have.jsonSchema(schema);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/parcels",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "parcels"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"weightKg\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ]
+}

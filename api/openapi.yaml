@@ -1,0 +1,160 @@
+openapi: 3.0.3
+info:
+  title: Paper Plane Parcels
+  version: 1.0.0
+  description: The practice API of the Postman for Testers course.
+servers:
+  - url: http://localhost:4000
+paths:
+  /health:
+    get:
+      summary: Is the API running?
+      operationId: health
+      responses:
+        "200": { description: The API is running }
+  /quotes:
+    get:
+      summary: Ask for a price
+      operationId: getQuote
+      parameters:
+        - { name: city, in: query, required: true, schema: { $ref: "#/components/schemas/City" } }
+        - { name: weightKg, in: query, required: true, schema: { type: number, maximum: 20 } }
+        - { name: service, in: query, schema: { $ref: "#/components/schemas/Service" } }
+      responses:
+        "200": { description: The price, content: { application/json: { schema: { $ref: "#/components/schemas/Quote" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /auth/login:
+    post:
+      summary: Log in and get a token
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties: { email: { type: string }, password: { type: string } }
+      responses:
+        "200": { description: The token }
+        "401": { $ref: "#/components/responses/Error" }
+  /parcels:
+    get:
+      summary: List my parcels
+      operationId: listParcels
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/Status" } }
+      responses:
+        "200": { description: One page of parcels }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+    post:
+      summary: Create a parcel
+      operationId: createParcel
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/NewParcel" } } }
+      responses:
+        "201": { description: The new parcel, content: { application/json: { schema: { $ref: "#/components/schemas/Parcel" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /parcels/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      summary: Get one parcel
+      operationId: getParcel
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: The parcel, content: { application/json: { schema: { $ref: "#/components/schemas/Parcel" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      summary: Delete a parcel that is not collected yet
+      operationId: deleteParcel
+      security: [{ bearer: [] }]
+      responses:
+        "204": { description: Deleted, no body }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /track/{number}:
+    get:
+      summary: Tracking for partner companies
+      operationId: trackParcel
+      security: [{ apiKey: [] }]
+      parameters:
+        - { name: number, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Where the parcel is, content: { application/json: { schema: { $ref: "#/components/schemas/Tracking" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+    apiKey: { type: apiKey, in: header, name: X-API-Key }
+  responses:
+    Error: { description: Something is wrong with the request, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  schemas:
+    City: { type: string, enum: [Melbourne, Geelong, Sydney, Brisbane, Perth, Darwin] }
+    Service: { type: string, enum: [standard, express] }
+    Status: { type: string, enum: [created, collected, in_transit, delivered, cancelled] }
+    Recipient:
+      type: object
+      required: [name, city, email]
+      properties: { name: { type: string }, city: { $ref: "#/components/schemas/City" }, email: { type: string } }
+    NewParcel:
+      type: object
+      required: [recipient, weightKg]
+      properties:
+        recipient: { $ref: "#/components/schemas/Recipient" }
+        weightKg: { type: number, maximum: 20 }
+        service: { $ref: "#/components/schemas/Service" }
+    Parcel:
+      type: object
+      additionalProperties: false
+      required: [id, trackingNumber, status, recipient, weightKg, service, price, currency, createdAt]
+      properties:
+        id: { type: integer }
+        trackingNumber: { type: string }
+        status: { $ref: "#/components/schemas/Status" }
+        recipient: { $ref: "#/components/schemas/Recipient" }
+        weightKg: { type: number }
+        service: { $ref: "#/components/schemas/Service" }
+        price: { type: number }
+        currency: { type: string }
+        createdAt: { type: string, format: date-time }
+    Quote:
+      type: object
+      required: [city, zone, weightKg, service, price, currency]
+      properties:
+        city: { $ref: "#/components/schemas/City" }
+        zone: { type: integer }
+        weightKg: { type: number }
+        service: { $ref: "#/components/schemas/Service" }
+        price: { type: number }
+        currency: { type: string }
+    Tracking:
+      type: object
+      additionalProperties: false
+      required: [trackingNumber, status, city, lastUpdate]
+      properties:
+        trackingNumber: { type: string }
+        status: { $ref: "#/components/schemas/Status" }
+        city: { $ref: "#/components/schemas/City" }
+        lastUpdate: { type: string, format: date-time }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties: { code: { type: string }, message: { type: string }, details: { type: array, items: { type: object } } }
