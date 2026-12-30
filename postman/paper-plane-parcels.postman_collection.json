@@ -10,6 +10,22 @@
       "item": [
         {
           "name": "Health check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"The API says ok\", () => {",
+                  "  pm.expect(pm.response.json().status).to.eql(\"ok\");",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -27,6 +43,27 @@
         },
         {
           "name": "Get a quote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"The price for 2 kg to Sydney is 13 dollars\", () => {",
+                  "  const quote = pm.response.json();",
+                  "  pm.expect(quote.price).to.eql(13);",
+                  "  pm.expect(quote.currency).to.eql(\"AUD\");",
+                  "});",
+                  "pm.test(\"The answer is fast enough\", () => {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -58,6 +95,22 @@
         },
         {
           "name": "Quote without a weight",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error names the field\", () => {",
+                  "  pm.expect(pm.response.json().error.details[0].field).to.eql(\"weightKg\");",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -92,6 +145,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
                   "pm.environment.set(\"token\", pm.response.json().token);"
                 ]
               }
@@ -140,6 +196,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test(\"Status is 201\", () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
                   "pm.environment.set(\"parcelId\", pm.response.json().id);"
                 ]
               }
@@ -186,6 +245,19 @@
         },
         {
           "name": "Get one parcel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -214,6 +286,19 @@
         },
         {
           "name": "List my parcels",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -251,6 +336,19 @@
         },
         {
           "name": "Change a parcel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "PATCH",
             "header": [
@@ -293,6 +391,19 @@
         },
         {
           "name": "Delete a parcel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "DELETE",
             "header": [],
