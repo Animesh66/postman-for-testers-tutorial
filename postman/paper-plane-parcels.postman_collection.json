@@ -86,6 +86,17 @@
       "item": [
         {
           "name": "Log in as customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -106,7 +117,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"maya@example.com\",\n  \"password\": \"Parcel#1\"\n}",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -123,6 +134,17 @@
       "item": [
         {
           "name": "Create a parcel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"parcelId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -298,20 +320,6 @@
           "response": []
         }
       ]
-    }
-  ],
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:4000"
-    },
-    {
-      "key": "token",
-      "value": ""
-    },
-    {
-      "key": "parcelId",
-      "value": "1003"
     }
   ]
 }

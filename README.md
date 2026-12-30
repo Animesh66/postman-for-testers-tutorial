@@ -30,7 +30,7 @@ These users exist only in this practice API. The partner API key is `partner-key
 
 ## Use the collections
 
-In Postman, click **Import** and choose the files in the folder `postman`.
+In Postman, click **Import** and choose the files in the folder `postman`. Then choose the environment **Local**.
 
 ## Branches
 
