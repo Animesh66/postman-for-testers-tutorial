@@ -1,0 +1,41 @@
+name: API tests
+
+on:
+  push:
+  schedule:
+    - cron: "17 18 * * *" # every night, in UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Start the API and wait until it answers
+        run: |
+          npm start &
+          curl --retry 20 --retry-delay 1 --retry-connrefused --silent --fail http://localhost:4000/health
+
+      - name: Run the collection
+        run: >
+          npx --yes newman@6 run postman/paper-plane-parcels.postman_collection.json
+          -e postman/local.postman_environment.json
+          --working-dir .
+          -r cli,junit --reporter-junit-export results/api-tests.xml
+
+      - name: Run the data file
+        run: npx --yes newman@6 run postman/quote-data.postman_collection.json -d data/quotes.csv --env-var baseUrl=http://localhost:4000
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: api-test-results
+          path: results/

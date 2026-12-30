@@ -32,6 +32,12 @@ These users exist only in this practice API. The partner API key is `partner-key
 
 In Postman, click **Import** and choose the files in the folder `postman`. Then choose the environment **Local**.
 
+Or run them in the terminal:
+
+```bash
+npx newman@6 run postman/paper-plane-parcels.postman_collection.json -e postman/local.postman_environment.json --working-dir .
+```
+
 ## Branches
 
 | Lecture | Branch |
