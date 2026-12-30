@@ -1,0 +1,172 @@
+{
+  "info": {
+    "_postman_id": "9b1f6a52-3c0e-4a55-8f0e-0a6f3b7d1c16",
+    "name": "Insurance (mock)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Insure 300 dollars",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"The fee is 2 percent\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().fee).to.eql(6);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{insuranceUrl}}/insurance?value=300",
+          "host": [
+            "{{insuranceUrl}}"
+          ],
+          "path": [
+            "insurance"
+          ],
+          "query": [
+            {
+              "key": "value",
+              "value": "300"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "The smallest fee is 2 dollars",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"A small value costs 2 dollars\", () => {",
+              "  pm.expect(pm.response.json().fee).to.eql(2);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{insuranceUrl}}/insurance?value=10",
+          "host": [
+            "{{insuranceUrl}}"
+          ],
+          "path": [
+            "insurance"
+          ],
+          "query": [
+            {
+              "key": "value",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Too valuable",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"More than 5000 dollars is refused\", () => {",
+              "  pm.response.to.have.status(422);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{insuranceUrl}}/insurance?value=5001",
+          "host": [
+            "{{insuranceUrl}}"
+          ],
+          "path": [
+            "insurance"
+          ],
+          "query": [
+            {
+              "key": "value",
+              "value": "5001"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "The insurance is down",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"We can practise a 503\", () => {",
+              "  pm.response.to.have.status(503);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{insuranceUrl}}/insurance?value=503",
+          "host": [
+            "{{insuranceUrl}}"
+          ],
+          "path": [
+            "insurance"
+          ],
+          "query": [
+            {
+              "key": "value",
+              "value": "503"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "insuranceUrl",
+      "value": "http://localhost:4500"
+    }
+  ]
+}
