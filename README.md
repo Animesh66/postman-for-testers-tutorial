@@ -28,6 +28,10 @@ All data is kept in memory. Restart the API, or send `POST /reset`, to start fre
 
 These users exist only in this practice API. The partner API key is `partner-key-123`.
 
+## Use the collections
+
+In Postman, click **Import** and choose the files in the folder `postman`.
+
 ## Branches
 
 | Lecture | Branch |

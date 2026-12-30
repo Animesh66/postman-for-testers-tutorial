@@ -1,0 +1,76 @@
+{
+  "info": {
+    "_postman_id": "9b1f6a52-3c0e-4a55-8f0e-0a6f3b7d1c01",
+    "name": "Paper Plane Parcels",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Quotes",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a quote",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/quotes?city=Sydney&weightKg=2&service=standard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quotes"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "Sydney"
+                },
+                {
+                  "key": "weightKg",
+                  "value": "2"
+                },
+                {
+                  "key": "service",
+                  "value": "standard"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "parcelId",
+      "value": "1003"
+    }
+  ]
+}
