@@ -1448,6 +1448,221 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Upload, label and rate limit",
+      "item": [
+        {
+          "name": "Upload the delivery photo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"The file name is right\", () => {",
+                  "  pm.expect(pm.response.json().fileName).to.eql(\"doorstep.png\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parcels/{{journeyId}}/proof",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parcels",
+                "{{journeyId}}",
+                "proof"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": "data/doorstep.png"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{courierToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Order a label",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 202\", () => {",
+                  "  pm.response.to.have.status(202);",
+                  "});",
+                  "pm.environment.set(\"labelId\", pm.response.json().labelId);",
+                  "pm.environment.set(\"labelTries\", 0);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parcels/{{journeyId}}/label",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parcels",
+                "{{journeyId}}",
+                "label"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Is the label ready?",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "setTimeout(() => {}, 700); // wait a moment before every try"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tries = Number(pm.environment.get(\"labelTries\")) + 1;",
+                  "pm.environment.set(\"labelTries\", tries);",
+                  "const label = pm.response.json();",
+                  "",
+                  "if (label.status === \"printing\" && tries < 10) {",
+                  "  pm.execution.setNextRequest(pm.info.requestId); // ask again",
+                  "} else {",
+                  "  pm.test(\"The label is ready after \" + tries + \" tries\", () => {",
+                  "    pm.expect(label.status).to.eql(\"ready\");",
+                  "    pm.expect(label.url).to.match(/\\.pdf$/);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/labels/{{labelId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "labels",
+                "{{labelId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Too many calls",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The limit is 5 calls in 10 seconds: send 6 more and count the answers",
+                  "const codes = [];",
+                  "const call = (left) => {",
+                  "  if (left === 0) {",
+                  "    pm.test(\"After too many calls, the API answers 429\", () => {",
+                  "      pm.expect(codes).to.include(429);",
+                  "    });",
+                  "    return;",
+                  "  }",
+                  "  pm.sendRequest({ url: pm.request.url.toString(), header: { \"X-API-Key\": pm.environment.get(\"apiKey\") } }, (err, res) => {",
+                  "    codes.push(res.code);",
+                  "    if (res.code === 429) pm.test(\"It says how long to wait\", () => pm.expect(Number(res.headers.get(\"Retry-After\"))).to.be.above(0));",
+                  "    call(res.code === 429 ? 0 : left - 1);",
+                  "  });",
+                  "};",
+                  "call(6);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/track/{{journeyTracking}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "track",
+                "{{journeyTracking}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ]
 }
