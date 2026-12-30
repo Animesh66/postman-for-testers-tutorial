@@ -1,0 +1,65 @@
+{
+  "info": {
+    "_postman_id": "9b1f6a52-3c0e-4a55-8f0e-0a6f3b7d1c14",
+    "name": "Quotes from a data file",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Quote: {{city}}, {{weightKg}} kg, {{service}}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const row = pm.iterationData.toObject();",
+              "const name = row.city + \", \" + row.weightKg + \" kg, \" + row.service;",
+              "",
+              "pm.test(name + \": status \" + row.status, () => {",
+              "  pm.response.to.have.status(Number(row.status));",
+              "});",
+              "",
+              "if (Number(row.status) === 200) {",
+              "  pm.test(name + \": price \" + row.price, () => {",
+              "    pm.expect(pm.response.json().price).to.eql(Number(row.price));",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/quotes?city={{city}}&weightKg={{weightKg}}&service={{service}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "quotes"
+          ],
+          "query": [
+            {
+              "key": "city",
+              "value": "{{city}}"
+            },
+            {
+              "key": "weightKg",
+              "value": "{{weightKg}}"
+            },
+            {
+              "key": "service",
+              "value": "{{service}}"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    }
+  ]
+}
