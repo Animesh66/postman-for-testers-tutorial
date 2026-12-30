@@ -1,0 +1,5 @@
+node_modules/
+results/
+newman/
+postman-cli-reports/
+.DS_Store

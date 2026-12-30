@@ -1,0 +1,11 @@
+{
+  "name": "postman-for-testers-tutorial",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Practice API and Postman collections for the Postman for Testers course",
+  "scripts": {
+    "start": "node api/server.js",
+    "start:bugs": "node api/server.js --bugs"
+  },
+  "engines": { "node": ">=20" }
+}
