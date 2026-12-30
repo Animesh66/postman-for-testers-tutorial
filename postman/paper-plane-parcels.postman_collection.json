@@ -55,6 +55,29 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Quote without a weight",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/quotes?city=Sydney",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quotes"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "Sydney"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
