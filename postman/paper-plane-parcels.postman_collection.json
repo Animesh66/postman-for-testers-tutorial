@@ -199,7 +199,16 @@
                   "pm.test(\"Status is 201\", () => {",
                   "  pm.response.to.have.status(201);",
                   "});",
-                  "pm.environment.set(\"parcelId\", pm.response.json().id);"
+                  "pm.environment.set(\"parcelId\", pm.response.json().id);",
+                  "",
+                  "pm.test(\"The Location header points to the new parcel\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/parcels/\" + pm.response.json().id);",
+                  "});",
+                  "",
+                  "pm.test(\"The parcel is what we have sent\", () => {",
+                  "  const sent = JSON.parse(pm.request.body.raw);",
+                  "  pm.expect(pm.response.json()).to.deep.include(sent);",
+                  "});"
                 ]
               }
             }
@@ -253,6 +262,29 @@
                 "exec": [
                   "pm.test(\"Status is 200\", () => {",
                   "  pm.response.to.have.status(200);",
+                  "});",
+                  "const parcelSchema = {",
+                  "  type: \"object\",",
+                  "  required: [\"id\", \"trackingNumber\", \"status\", \"recipient\", \"weightKg\", \"service\", \"price\", \"currency\", \"createdAt\"],",
+                  "  properties: {",
+                  "    id: { type: \"integer\" },",
+                  "    trackingNumber: { type: \"string\", pattern: \"^PP\\\\d+AU$\" },",
+                  "    status: { enum: [\"created\", \"collected\", \"in_transit\", \"delivered\", \"cancelled\"] },",
+                  "    recipient: {",
+                  "      type: \"object\",",
+                  "      required: [\"name\", \"city\", \"email\"],",
+                  "      properties: { name: { type: \"string\" }, city: { type: \"string\" }, email: { type: \"string\" } },",
+                  "    },",
+                  "    weightKg: { type: \"number\" },",
+                  "    service: { enum: [\"standard\", \"express\"] },",
+                  "    price: { type: \"number\" },",
+                  "    currency: { const: \"AUD\" },",
+                  "    createdAt: { type: \"string\" },",
+                  "  },",
+                  "  additionalProperties: false,",
+                  "};",
+                  "pm.test(\"The parcel has the right shape\", () => {",
+                  "  pm.response.to.have.jsonSchema(parcelSchema);",
                   "});"
                 ]
               }
@@ -294,6 +326,24 @@
                 "exec": [
                   "pm.test(\"Status is 200\", () => {",
                   "  pm.response.to.have.status(200);",
+                  "});",
+                  "const { items, total } = pm.response.json();",
+                  "",
+                  "pm.test(\"There is at least one parcel\", () => {",
+                  "  pm.expect(items).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"The new parcel is in the list\", () => {",
+                  "  const ids = items.map((parcel) => parcel.id);",
+                  "  pm.expect(ids).to.include(Number(pm.environment.get(\"parcelId\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Every parcel has a price above zero\", () => {",
+                  "  items.forEach((parcel) => pm.expect(parcel.price, \"parcel \" + parcel.id).to.be.above(0));",
+                  "});",
+                  "",
+                  "pm.test(\"The total is not smaller than the page\", () => {",
+                  "  pm.expect(total).to.be.at.least(items.length);",
                   "});"
                 ]
               }
@@ -344,6 +394,11 @@
                 "exec": [
                   "pm.test(\"Status is 200\", () => {",
                   "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Express costs 50 percent more\", () => {",
+                  "  const parcel = pm.response.json();",
+                  "  pm.expect(parcel.service).to.eql(\"express\");",
+                  "  pm.expect(parcel.price).to.be.closeTo(21.75, 0.001);",
                   "});"
                 ]
               }
@@ -406,6 +461,50 @@
           ],
           "request": {
             "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parcels/{{parcelId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parcels",
+                "{{parcelId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "The deleted parcel is gone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The error code is NOT_FOUND\", () => {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/parcels/{{parcelId}}",
